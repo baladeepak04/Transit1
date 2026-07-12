@@ -5,6 +5,15 @@ const client = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+// Attach the logged-in user's token, if any, to every request.
+client.interceptors.request.use((config) => {
+  const token = localStorage.getItem('transitops_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 // Normalize backend error shape (see GlobalExceptionHandler) into a plain message.
 client.interceptors.response.use(
   (res) => res,

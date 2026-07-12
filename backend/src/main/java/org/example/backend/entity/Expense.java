@@ -29,7 +29,7 @@ public class Expense {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicle_id", nullable = false)
-    @JsonBackReference
+    @JsonBackReference("vehicle-expenses")
     private Vehicle vehicle;
 
     @Enumerated(EnumType.STRING)

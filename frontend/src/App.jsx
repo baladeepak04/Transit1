@@ -1,5 +1,8 @@
 import { Routes, Route } from 'react-router-dom';
-import Sidebar from './components/Sidebar';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Layout from './components/Layout';
+import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Trips from './pages/Trips';
 import Vehicles from './pages/Vehicles';
@@ -10,10 +13,17 @@ import Users from './pages/Users';
 
 export default function App() {
   return (
-    <div className="app">
-      <Sidebar />
-      <main>
-        <Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+
+        <Route
+          element={
+            <ProtectedRoute>
+              <Layout />
+            </ProtectedRoute>
+          }
+        >
           <Route path="/" element={<Dashboard />} />
           <Route path="/trips" element={<Trips />} />
           <Route path="/vehicles" element={<Vehicles />} />
@@ -22,8 +32,8 @@ export default function App() {
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/users" element={<Users />} />
           <Route path="*" element={<Dashboard />} />
-        </Routes>
-      </main>
-    </div>
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }

@@ -1,9 +1,8 @@
-package org.example.backend.serviceImpl;
+package org.example.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.backend.entity.User;
 import org.example.backend.repository.UserRepository;
-import org.example.backend.service.UserService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

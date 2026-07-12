@@ -85,22 +85,22 @@ public class Vehicle {
        =========================== */
 
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL)
-    @JsonManagedReference
+    @JsonManagedReference("vehicle-trips")
     @Builder.Default
     private List<Trip> trips = new ArrayList<>();
 
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL)
-    @JsonManagedReference
+    @JsonManagedReference("vehicle-maintenance")
     @Builder.Default
     private List<MaintenanceLog> maintenanceLogs = new ArrayList<>();
 
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL)
-    @JsonManagedReference
+    @JsonManagedReference("vehicle-fuel")
     @Builder.Default
     private List<FuelLog> fuelLogs = new ArrayList<>();
 
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL)
-    @JsonManagedReference
+    @JsonManagedReference("vehicle-expenses")
     @Builder.Default
     private List<Expense> expenses = new ArrayList<>();
 

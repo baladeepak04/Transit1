@@ -1,10 +1,9 @@
-package org.example.backend.serviceImpl;
+package org.example.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.backend.entity.FuelLog;
 import org.example.backend.entity.Vehicle;
 import org.example.backend.repository.FuelLogRepository;
-import org.example.backend.service.FuelLogService;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

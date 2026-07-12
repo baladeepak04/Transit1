@@ -1,4 +1,4 @@
-package org.example.backend.serviceImpl;
+package org.example.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.backend.entity.Driver;
@@ -6,7 +6,6 @@ import org.example.backend.entity.Trip;
 import org.example.backend.entity.Vehicle;
 import org.example.backend.enums.TripStatus;
 import org.example.backend.repository.TripRepository;
-import org.example.backend.service.TripService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

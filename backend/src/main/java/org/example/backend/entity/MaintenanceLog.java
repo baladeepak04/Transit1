@@ -30,7 +30,7 @@ public class MaintenanceLog {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicle_id", nullable = false)
-    @JsonBackReference
+    @JsonBackReference("vehicle-maintenance")
     private Vehicle vehicle;
 
     @NotBlank(message = "Maintenance type is required")

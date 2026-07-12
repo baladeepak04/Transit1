@@ -1,4 +1,12 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { labelize } from '../lib/format';
+
+function initials(name) {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || name[0].toUpperCase();
+}
 
 const icons = {
   dashboard: (
@@ -51,6 +59,14 @@ function Item({ to, icon, children }) {
 }
 
 export default function Sidebar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate('/login', { replace: true });
+  }
+
   return (
     <div className="sidebar">
       <NavLink to="/" className="brand">
@@ -73,8 +89,11 @@ export default function Sidebar() {
         <Item to="/users" icon="users">Users &amp; Roles</Item>
       </nav>
       <div className="sidebar-footer">
-        <div className="avatar">BD</div>
-        <div className="who"><b>Baladeepak</b><span>Fleet Manager</span></div>
+        <div className="avatar">{initials(user?.name)}</div>
+        <div className="who"><b>{user?.name || 'Signed in'}</b><span>{user?.role ? labelize(user.role) : ''}</span></div>
+        <button className="close-x" title="Sign out" onClick={handleLogout} style={{ marginLeft: 'auto', color: '#8992A0' }}>
+          ⎋
+        </button>
       </div>
     </div>
   );

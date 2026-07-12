@@ -79,7 +79,7 @@ public class Driver {
        =========================== */
 
     @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL)
-    @JsonManagedReference
+    @JsonManagedReference("driver-trips")
     @Builder.Default
     private List<Trip> trips = new ArrayList<>();
 

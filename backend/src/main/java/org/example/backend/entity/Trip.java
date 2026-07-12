@@ -67,12 +67,12 @@ public class Trip {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicle_id", nullable = false)
-    @JsonBackReference
+    @JsonBackReference("vehicle-trips")
     private Vehicle vehicle;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "driver_id", nullable = false)
-    @JsonBackReference
+    @JsonBackReference("driver-trips")
     private Driver driver;
 
     @Column(nullable = false, updatable = false)

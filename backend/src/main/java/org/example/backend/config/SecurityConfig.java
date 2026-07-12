@@ -5,6 +5,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -16,13 +18,21 @@ import java.util.List;
  * Dev-mode security config: opens up the /api/** surface for the React
  * frontend and enables CORS from the Vite dev server.
  *
- * NOTE: this disables auth entirely for the hackathon build. Before any
- * real deployment, replace permitAll() with proper route rules + JWT/session
- * auth backed by the existing User/Role entities.
+ * NOTE: this disables auth enforcement on the API layer for the hackathon
+ * build — /api/auth/login does real credential checking against hashed
+ * passwords, and the frontend gates its own routes behind a valid login,
+ * but the backend does not yet reject unauthenticated requests to the
+ * other endpoints. Before any real deployment, add a filter that validates
+ * the login token on every request and replace permitAll() with real rules.
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
