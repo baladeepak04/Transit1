@@ -1,9 +1,6 @@
 package org.example.backend.entity;
 
-
-
-import com.fasterxml.jackson.annotation.JsonBackReference;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -16,7 +13,14 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "trips")
+@Table(
+        name = "trips",
+        indexes = {
+                @Index(name = "idx_trips_status", columnList = "status"),
+                @Index(name = "idx_trips_vehicle", columnList = "vehicle_id"),
+                @Index(name = "idx_trips_driver", columnList = "driver_id")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -59,20 +63,61 @@ public class Trip {
     @Builder.Default
     private TripStatus status = TripStatus.DRAFT;
 
+    private LocalDateTime plannedDepartureDate;
+
     private LocalDateTime dispatchTime;
 
     private LocalDateTime completionTime;
 
     private Double finalOdometer;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @Column(length = 40)
+    private String optimizationObjective;
+
+    private Double recommendationScore;
+
+    private Double estimatedFuelLiters;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal estimatedFuelCost;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal estimatedTollCost;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal estimatedDriverAllowance;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal estimatedOtherCost;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal estimatedTotalCost;
+
+    private Double estimatedCo2Kg;
+
+    private Double sourceLat;
+
+    private Double sourceLng;
+
+    private Double destLat;
+
+    private Double destLng;
+
+    private Double routeDistanceKm;
+
+    private Double routeDurationMinutes;
+
+    @Column(length = 500)
+    private String notes;
+
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "vehicle_id", nullable = false)
-    @JsonBackReference("vehicle-trips")
+    @JsonIgnoreProperties({"trips", "maintenanceLogs", "fuelLogs", "expenses", "hibernateLazyInitializer", "handler"})
     private Vehicle vehicle;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "driver_id", nullable = false)
-    @JsonBackReference("driver-trips")
+    @JsonIgnoreProperties({"trips", "hibernateLazyInitializer", "handler"})
     private Driver driver;
 
     @Column(nullable = false, updatable = false)

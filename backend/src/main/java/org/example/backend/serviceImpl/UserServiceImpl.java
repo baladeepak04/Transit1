@@ -1,8 +1,9 @@
-package org.example.backend.service;
+package org.example.backend.serviceImpl;
 
 import lombok.RequiredArgsConstructor;
 import org.example.backend.entity.User;
 import org.example.backend.repository.UserRepository;
+import org.example.backend.service.UserService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,8 +33,7 @@ public class UserServiceImpl implements UserService {
     public User getUserById(Long userId) {
 
         return userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
     }
 
     @Override
@@ -43,9 +43,15 @@ public class UserServiceImpl implements UserService {
 
         existingUser.setName(user.getName());
         existingUser.setEmail(user.getEmail());
-        existingUser.setPassword(user.getPassword());
-        existingUser.setEnabled(user.getEnabled());
-        existingUser.setRole(user.getRole());
+        if (user.getPassword() != null && !user.getPassword().isBlank()) {
+            existingUser.setPassword(user.getPassword());
+        }
+        if (user.getEnabled() != null) {
+            existingUser.setEnabled(user.getEnabled());
+        }
+        if (user.getRole() != null) {
+            existingUser.setRole(user.getRole());
+        }
 
         return userRepository.save(existingUser);
     }
@@ -62,8 +68,7 @@ public class UserServiceImpl implements UserService {
     public User getUserByEmail(String email) {
 
         return userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new RuntimeException("User not found with email: " + email));
+                .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
     }
 
     @Override

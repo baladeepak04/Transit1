@@ -1,6 +1,6 @@
 package org.example.backend.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -12,7 +12,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "fuel_logs")
+@Table(
+        name = "fuel_logs",
+        indexes = {
+                @Index(name = "idx_fuel_vehicle_date", columnList = "vehicle_id, fuelDate"),
+                @Index(name = "idx_fuel_trip", columnList = "trip_id")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -24,10 +30,15 @@ public class FuelLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long fuelLogId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "vehicle_id", nullable = false)
-    @JsonBackReference("vehicle-fuel")
+    @JsonIgnoreProperties({"trips", "maintenanceLogs", "fuelLogs", "expenses", "hibernateLazyInitializer", "handler"})
     private Vehicle vehicle;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trip_id")
+    @JsonIgnoreProperties({"vehicle", "driver", "hibernateLazyInitializer", "handler"})
+    private Trip trip;
 
     @NotNull(message = "Fuel date is required")
     @Column(nullable = false)

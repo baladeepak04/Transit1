@@ -1,10 +1,11 @@
 package org.example.backend.repository;
 
-
 import org.example.backend.entity.FuelLog;
+import org.example.backend.entity.Trip;
 import org.example.backend.entity.Vehicle;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -14,6 +15,12 @@ public interface FuelLogRepository extends JpaRepository<FuelLog, Long> {
 
     List<FuelLog> findByVehicle(Vehicle vehicle);
 
+    List<FuelLog> findByVehicleOrderByFuelDateAscOdometerReadingAsc(Vehicle vehicle);
+
+    List<FuelLog> findByTrip(Trip trip);
+
+    List<FuelLog> findByTripTripId(Long tripId);
+
     List<FuelLog> findByFuelDateBetween(LocalDate start, LocalDate end);
 
     @Query("""
@@ -21,7 +28,12 @@ public interface FuelLogRepository extends JpaRepository<FuelLog, Long> {
             FROM FuelLog f
             WHERE f.vehicle.vehicleId = :vehicleId
             """)
-    BigDecimal getTotalFuelCost(Long vehicleId);
+    BigDecimal getTotalFuelCost(@Param("vehicleId") Long vehicleId);
 
-
+    @Query("""
+            SELECT COALESCE(SUM(f.cost),0)
+            FROM FuelLog f
+            WHERE f.trip.tripId = :tripId
+            """)
+    BigDecimal getTotalFuelCostForTrip(@Param("tripId") Long tripId);
 }

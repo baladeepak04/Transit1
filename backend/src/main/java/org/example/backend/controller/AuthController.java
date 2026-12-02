@@ -1,11 +1,15 @@
 package org.example.backend.controller;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
-import org.example.backend.config.TokenStore;
+import org.example.backend.config.JwtService;
 import org.example.backend.entity.User;
 import org.example.backend.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,20 +20,22 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@CrossOrigin
 public class AuthController {
 
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
-    private final TokenStore tokenStore;
+    private final JwtService jwtService;
 
-    public record LoginRequest(String email, String password) {}
+    public record LoginRequest(
+            @NotBlank(message = "Email is required") @Email(message = "Invalid email") String email,
+            @NotBlank(message = "Password is required") String password
+    ) {}
 
     @PostMapping("/login")
-    public ResponseEntity<Object> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<Object> login(@Valid @RequestBody LoginRequest request) {
         User user;
         try {
-            user = userService.getUserByEmail(request.email());
+            user = userService.getUserByEmail(request.email().trim().toLowerCase());
         } catch (RuntimeException ex) {
             return unauthorized();
         }
@@ -42,25 +48,34 @@ public class AuthController {
             return unauthorized();
         }
 
-        String token = tokenStore.issueToken(user.getUserId());
+        String token = jwtService.generateToken(user);
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("token", token);
-        body.put("user", Map.of(
-                "userId", user.getUserId(),
-                "name", user.getName(),
-                "email", user.getEmail(),
-                "role", user.getRole() != null ? user.getRole().getName() : null
-        ));
+        body.put("user", userSummary(user));
         return ResponseEntity.ok(body);
     }
 
-    @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@RequestHeader(value = "Authorization", required = false) String authHeader) {
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            tokenStore.revoke(authHeader.substring(7));
+    @GetMapping("/me")
+    public ResponseEntity<Object> me(@AuthenticationPrincipal User user) {
+        if (user == null) {
+            return unauthorized();
         }
+        return ResponseEntity.ok(userSummary(user));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout() {
         return ResponseEntity.noContent().build();
+    }
+
+    private Map<String, Object> userSummary(User user) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("userId", user.getUserId());
+        map.put("name", user.getName());
+        map.put("email", user.getEmail());
+        map.put("role", user.getRole() != null ? user.getRole().getName() : null);
+        return map;
     }
 
     private ResponseEntity<Object> unauthorized() {

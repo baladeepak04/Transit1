@@ -1,9 +1,10 @@
-package org.example.backend.service;
+package org.example.backend.serviceImpl;
 
 import lombok.RequiredArgsConstructor;
 import org.example.backend.entity.Role;
 import org.example.backend.enums.RoleName;
 import org.example.backend.repository.RoleRepository;
+import org.example.backend.service.RoleService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

@@ -1,9 +1,6 @@
 package org.example.backend.entity;
 
-
-
-import com.fasterxml.jackson.annotation.JsonBackReference;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -16,7 +13,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "maintenance_logs")
+@Table(
+        name = "maintenance_logs",
+        indexes = {
+                @Index(name = "idx_maint_vehicle_status", columnList = "vehicle_id, status")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -28,9 +30,9 @@ public class MaintenanceLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long maintenanceId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "vehicle_id", nullable = false)
-    @JsonBackReference("vehicle-maintenance")
+    @JsonIgnoreProperties({"trips", "maintenanceLogs", "fuelLogs", "expenses", "hibernateLazyInitializer", "handler"})
     private Vehicle vehicle;
 
     @NotBlank(message = "Maintenance type is required")
@@ -54,6 +56,8 @@ public class MaintenanceLog {
     private LocalDate startDate;
 
     private LocalDate endDate;
+
+    private Double odometerAtService;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

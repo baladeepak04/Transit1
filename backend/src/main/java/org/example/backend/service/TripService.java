@@ -1,5 +1,6 @@
 package org.example.backend.service;
 
+import org.example.backend.dto.TripCompletionRequest;
 import org.example.backend.entity.Driver;
 import org.example.backend.entity.Trip;
 import org.example.backend.entity.Vehicle;
@@ -16,6 +17,12 @@ public interface TripService {
     Trip getTripById(Long tripId);
 
     Trip updateTrip(Long tripId, Trip trip);
+
+    Trip dispatchTrip(Long tripId);
+
+    Trip completeTrip(Long tripId, TripCompletionRequest request);
+
+    Trip cancelTrip(Long tripId);
 
     void deleteTrip(Long tripId);
 

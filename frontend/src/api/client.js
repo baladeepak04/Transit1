@@ -5,7 +5,6 @@ const client = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Attach the logged-in user's token, if any, to every request.
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem('transitops_token');
   if (token) {
@@ -14,12 +13,24 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
-// Normalize backend error shape (see GlobalExceptionHandler) into a plain message.
 client.interceptors.response.use(
   (res) => res,
   (err) => {
+    const status = err.response?.status;
+    if (status === 401 && !err.config?.url?.includes('/auth/login')) {
+      localStorage.removeItem('transitops_token');
+      localStorage.removeItem('transitops_user');
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+    }
     const data = err.response?.data;
-    const message = data?.error || data?.message || err.message || 'Request failed';
+    const message =
+      data?.error ||
+      data?.message ||
+      (!err.response ? 'Cannot reach TransitOps backend (port 8081). Please verify the server is running and retry.' : null) ||
+      err.message ||
+      'Request failed';
     return Promise.reject({ ...err, message });
   }
 );

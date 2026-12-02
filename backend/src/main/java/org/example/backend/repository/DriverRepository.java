@@ -15,6 +15,8 @@ public interface DriverRepository extends JpaRepository<Driver, Long> {
 
     Optional<Driver> findByLicenseNumber(String licenseNumber);
 
+    Optional<Driver> findByAccountEmailIgnoreCase(String accountEmail);
+
     boolean existsByLicenseNumber(String licenseNumber);
 
     List<Driver> findByStatus(DriverStatus status);

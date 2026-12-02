@@ -1,9 +1,6 @@
 package org.example.backend.entity;
 
-
-
-import com.fasterxml.jackson.annotation.JsonBackReference;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -15,7 +12,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "expenses")
+@Table(
+        name = "expenses",
+        indexes = {
+                @Index(name = "idx_expenses_vehicle_date", columnList = "vehicle_id, expenseDate"),
+                @Index(name = "idx_expenses_trip", columnList = "trip_id")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,10 +30,15 @@ public class Expense {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long expenseId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "vehicle_id", nullable = false)
-    @JsonBackReference("vehicle-expenses")
+    @JsonIgnoreProperties({"trips", "maintenanceLogs", "fuelLogs", "expenses", "hibernateLazyInitializer", "handler"})
     private Vehicle vehicle;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trip_id")
+    @JsonIgnoreProperties({"vehicle", "driver", "hibernateLazyInitializer", "handler"})
+    private Trip trip;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)

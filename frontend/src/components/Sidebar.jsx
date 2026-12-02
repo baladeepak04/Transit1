@@ -1,6 +1,21 @@
 import { NavLink, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Sparkles,
+  SlidersHorizontal,
+  TrendingUp,
+  Map,
+  Route,
+  Truck,
+  Users,
+  Wrench,
+  Receipt,
+  ShieldAlert,
+  ShieldCheck,
+  LogOut,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { labelize } from '../lib/format';
+import { getRoleMeta, hasRouteAccess } from '../lib/roles';
 
 function initials(name) {
   if (!name) return '?';
@@ -8,59 +23,86 @@ function initials(name) {
   return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || name[0].toUpperCase();
 }
 
-const icons = {
-  dashboard: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" />
-      <rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" />
-    </svg>
-  ),
-  trips: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M3 12h4l2-4 3 8 2-6h4l2 2" />
-    </svg>
-  ),
-  vehicles: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <rect x="2" y="9" width="15" height="8" rx="1.5" /><path d="M17 11h3l2 3v3h-5" />
-      <circle cx="6.5" cy="18.5" r="1.6" /><circle cx="16.5" cy="18.5" r="1.6" />
-    </svg>
-  ),
-  drivers: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="8" r="3.4" /><path d="M4.5 20c1.4-4 4.2-6 7.5-6s6.1 2 7.5 6" />
-    </svg>
-  ),
-  maintenance: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4l-2.6 2.6-2-2z" />
-    </svg>
-  ),
-  expenses: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M3 6h18M3 12h18M3 18h11" /><circle cx="19" cy="18" r="2.4" />
-    </svg>
-  ),
-  users: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="9" cy="8" r="3" /><path d="M3 20c1-3.5 3.3-5.5 6-5.5s5 2 6 5.5" />
-      <circle cx="18" cy="8" r="2.2" /><path d="M15.5 14.7c1.9.4 3.4 2 4.3 4.8" />
-    </svg>
-  ),
-};
-
-function Item({ to, icon, children }) {
+function Item({ to, icon: Icon, children, onSelect }) {
   return (
-    <NavLink to={to} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')} end={to === '/'}>
-      {icons[icon]}
+    <NavLink
+      to={to}
+      className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}
+      end={to === '/'}
+      onClick={onSelect}
+    >
+      <Icon size={16} />
       {children}
     </NavLink>
   );
 }
 
-export default function Sidebar() {
+function getNavSections(role) {
+  const isDriver = role === 'DRIVER';
+  const isSafety = role === 'SAFETY_OFFICER';
+  const isFinance = role === 'FINANCIAL_ANALYST';
+
+  const sections = [
+    {
+      title: null,
+      items: [
+        {
+          to: '/',
+          icon: LayoutDashboard,
+          label: isDriver ? 'Duty Console' : isSafety ? 'Safety Command' : isFinance ? 'Finance Overview' : 'Control Room',
+        },
+      ],
+    },
+    {
+      title: isFinance ? 'Profit & Modeling' : isDriver ? 'Navigation & Runs' : 'Decision Engine',
+      items: [
+        { to: '/dispatch', icon: Sparkles, label: 'Dispatch Optimizer' },
+        { to: '/simulator', icon: SlidersHorizontal, label: 'What-If Simulator' },
+        { to: '/analytics', icon: TrendingUp, label: 'Profit & Eco Analytics' },
+        { to: '/map', icon: Map, label: isDriver ? 'Route Map' : 'Live Corridor Map' },
+      ],
+    },
+    {
+      title: isDriver ? 'Active Duty' : 'Fleet Operations',
+      items: [
+        { to: '/trips', icon: Route, label: isDriver ? 'My Runs & Completion' : isFinance ? 'Trips & Profit Ledger' : 'Trips & Ledger' },
+        { to: '/vehicles', icon: Truck, label: isSafety ? 'Vehicles Health' : 'Vehicles' },
+        { to: '/drivers', icon: Users, label: isSafety ? 'Driver Compliance' : 'Drivers' },
+      ],
+    },
+    {
+      title: isFinance ? 'Costs & Risk' : isDriver ? 'Fuel & Safety' : 'Health & Risk',
+      items: [
+        {
+          to: '/maintenance',
+          icon: Wrench,
+          label: isDriver ? 'Fuel Refill Log' : isFinance ? 'Fuel & Service Costs' : 'Maintenance & Fuel',
+        },
+        { to: '/alerts', icon: ShieldAlert, label: isDriver ? 'Safety Advisories' : 'Risk & Alerts Center' },
+        { to: '/expenses', icon: Receipt, label: 'Expenses' },
+      ],
+    },
+    {
+      title: 'Administration',
+      items: [
+        { to: '/users', icon: ShieldCheck, label: 'Users & Roles' },
+      ],
+    },
+  ];
+
+  return sections
+    .map((sec) => ({
+      ...sec,
+      items: sec.items.filter((item) => hasRouteAccess(role, item.to)),
+    }))
+    .filter((sec) => sec.items.length > 0);
+}
+
+export default function Sidebar({ open = false, onClose }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const roleMeta = getRoleMeta(user?.role);
+  const sections = getNavSections(user?.role);
 
   function handleLogout() {
     logout();
@@ -68,33 +110,39 @@ export default function Sidebar() {
   }
 
   return (
-    <div className="sidebar">
-      <NavLink to="/" className="brand">
-        <div className="brand-mark">T</div>
-        <div>
-          <div className="brand-name">TransitOps</div>
-          <div className="brand-sub">Control Room</div>
+    <>
+      <div className={`sidebar-backdrop ${open ? 'open' : ''}`} onClick={onClose} />
+      <aside className={`sidebar ${open ? 'open' : ''}`}>
+        <NavLink to="/" className="brand" onClick={onClose}>
+          <div className="brand-mark">T</div>
+          <div>
+            <div className="brand-name">TransitOps</div>
+            <div className="brand-sub">{roleMeta.shortLabel} Workspace</div>
+          </div>
+        </NavLink>
+        <nav>
+          {sections.map((sec, idx) => (
+            <div key={sec.title || `sec-${idx}`}>
+              {sec.title && <div className="nav-divider">{sec.title}</div>}
+              {sec.items.map((item) => (
+                <Item key={item.to} to={item.to} icon={item.icon} onSelect={onClose}>
+                  {item.label}
+                </Item>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-footer">
+          <div className="avatar">{initials(user?.name)}</div>
+          <div className="who">
+            <b>{user?.name || 'Signed in'}</b>
+            <span>{roleMeta.label}</span>
+          </div>
+          <button type="button" className="logout-btn" title="Sign out" onClick={handleLogout} aria-label="Sign out">
+            <LogOut size={14} />
+          </button>
         </div>
-      </NavLink>
-      <nav>
-        <Item to="/" icon="dashboard">Dashboard</Item>
-        <div className="nav-divider">Operations</div>
-        <Item to="/trips" icon="trips">Dispatch &amp; Trips</Item>
-        <Item to="/vehicles" icon="vehicles">Fleet</Item>
-        <Item to="/drivers" icon="drivers">Drivers</Item>
-        <div className="nav-divider">Maintenance</div>
-        <Item to="/maintenance" icon="maintenance">Maintenance &amp; Fuel</Item>
-        <Item to="/expenses" icon="expenses">Expenses</Item>
-        <div className="nav-divider">Admin</div>
-        <Item to="/users" icon="users">Users &amp; Roles</Item>
-      </nav>
-      <div className="sidebar-footer">
-        <div className="avatar">{initials(user?.name)}</div>
-        <div className="who"><b>{user?.name || 'Signed in'}</b><span>{user?.role ? labelize(user.role) : ''}</span></div>
-        <button className="close-x" title="Sign out" onClick={handleLogout} style={{ marginLeft: 'auto', color: '#8992A0' }}>
-          ⎋
-        </button>
-      </div>
-    </div>
+      </aside>
+    </>
   );
 }

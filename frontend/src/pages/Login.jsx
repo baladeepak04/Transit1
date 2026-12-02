@@ -1,24 +1,33 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { Sparkles, SlidersHorizontal, TrendingUp, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+
+const DEMO_SECRET = 'TransitOps#2026';
+
+const DEMO_ROLES = [
+  { label: 'Fleet Manager', email: 'manager@transitops.io', roleHint: 'Dispatch, Trips & Fleet' },
+  { label: 'Admin', email: 'admin@transitops.io', roleHint: 'Full Platform & Users' },
+  { label: 'Safety Officer', email: 'safety@transitops.io', roleHint: 'Alerts, Maint. & Licenses' },
+  { label: 'Financial Analyst', email: 'finance@transitops.io', roleHint: 'ROI, Simulator & Costs' },
+  { label: 'Driver', email: 'driver@transitops.io', roleHint: 'My Runs, Map & Fuel' },
+];
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  async function submit(e) {
-    e.preventDefault();
+  async function doLogin(targetEmail, targetPassword) {
     setLoading(true);
     setError('');
     try {
-      await login(email, password);
-      const dest = location.state?.from || '/';
-      navigate(dest, { replace: true });
+      await login(targetEmail, targetPassword);
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid email or password');
     } finally {
@@ -26,82 +35,152 @@ export default function Login() {
     }
   }
 
+  async function submit(e) {
+    e.preventDefault();
+    await doLogin(email, password);
+  }
+
   return (
-    <div style={styles.page}>
-      <div style={styles.card}>
-        <div style={styles.brand}>
-          <div style={styles.brandMark}>T</div>
-          <div>
-            <div style={styles.brandName}>TransitOps</div>
-            <div style={styles.brandSub}>Control Room</div>
+    <div className="login-shell">
+      <div className="login-hero">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div className="brand-mark" style={{ width: 40, height: 40, fontSize: 20 }}>T</div>
+            <div>
+              <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 22 }}>TransitOps</div>
+              <div style={{ fontSize: 11, color: '#94A3B8', letterSpacing: 1.4, textTransform: 'uppercase' }}>
+                Fleet Decision-Support Platform
+              </div>
+            </div>
+          </div>
+
+          <h1 style={{ fontFamily: 'var(--display)', fontSize: 38, lineHeight: 1.15, marginTop: 44, marginBottom: 14, letterSpacing: '-0.8px' }}>
+            Dispatch the most profitable, safest vehicle on every route.
+          </h1>
+          <p style={{ color: '#94A3B8', fontSize: 15, lineHeight: 1.6, maxWidth: 480 }}>
+            Real-time vehicle-driver optimization, multi-corridor OSRM routing, pre-dispatch what-if simulation, and role-tailored operational workspaces.
+          </p>
+
+          <div className="login-feature-list">
+            <div className="login-feature">
+              <div className="login-feature-icon"><Sparkles size={17} /></div>
+              <div>
+                <b style={{ display: 'block', fontSize: 13.5 }}>Intelligent Dispatch Optimizer</b>
+                <span style={{ fontSize: 12.5, color: '#94A3B8' }}>Transparent multi-criteria scoring with explicit rejection diagnostics.</span>
+              </div>
+            </div>
+            <div className="login-feature">
+              <div className="login-feature-icon"><SlidersHorizontal size={17} /></div>
+              <div>
+                <b style={{ display: 'block', fontSize: 13.5 }}>What-If Scenario Simulator</b>
+                <span style={{ fontSize: 12.5, color: '#94A3B8' }}>Compare vehicle swaps, fuel hikes, and detours before committing a haul.</span>
+              </div>
+            </div>
+            <div className="login-feature">
+              <div className="login-feature-icon"><TrendingUp size={17} /></div>
+              <div>
+                <b style={{ display: 'block', fontSize: 13.5 }}>Role-Focused Operational Views</b>
+                <span style={{ fontSize: 12.5, color: '#94A3B8' }}>Dedicated workspaces for Managers, Safety, Finance, Drivers, and Admins.</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <h1 style={styles.title}>Sign in</h1>
-        <p style={styles.subtitle}>Use your TransitOps account to continue.</p>
+        <div style={{ fontSize: 12, color: '#64748B' }}>
+          Spring Boot 3.5 · Java 21 · MySQL 8 · React 19 · Leaflet &amp; OSRM
+        </div>
+      </div>
 
-        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {error && <div className="field-error" style={styles.error}>{error}</div>}
-          <div className="field">
-            <label>Email</label>
-            <input
-              type="email"
-              required
-              autoFocus
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@transitops.io"
-            />
-          </div>
-          <div className="field">
-            <label>Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
-          </div>
-          <button className="btn amber" type="submit" disabled={loading} style={{ marginTop: 6 }}>
-            {loading ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
+      <div className="login-panel">
+        <div className="login-card">
+          <h2 style={{ fontFamily: 'var(--display)', fontSize: 24, fontWeight: 700, margin: '0 0 6px 0' }}>Sign in</h2>
+          <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', margin: '0 0 20px 0' }}>
+            Sign in with your account or pick a role below for instant access.
+          </p>
 
-        <p style={styles.note}>
-          No account yet? Ask an admin to invite you from the Users &amp; Roles page.
-        </p>
+          <form onSubmit={submit} autoComplete="off" style={{ display: 'flex', flexDirection: 'column', gap: 13 }}>
+            {error && <div className="error-state" style={{ margin: 0 }}>{error}</div>}
+            <div className="field">
+              <label>Email address</label>
+              <input
+                type="email"
+                name="login_email"
+                autoComplete="off"
+                required
+                autoFocus
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="manager@transitops.io"
+              />
+            </div>
+            <div className="field">
+              <label>Password</label>
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  name="login_secret"
+                  autoComplete="new-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  style={{ paddingRight: 38 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-label="Toggle password visibility"
+                  style={{
+                    position: 'absolute',
+                    right: 8,
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--ink-faint)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                  }}
+                >
+                  {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+            <button className="btn primary" type="submit" disabled={loading} style={{ marginTop: 4, padding: '10.5px 16px' }}>
+              {loading ? 'Signing in…' : (
+                <>
+                  Sign in to Workspace <ArrowRight size={15} />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--line-soft)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <span style={{ fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--ink-faint)' }}>
+                Quick Role Access
+              </span>
+              <span className="row-sub" style={{ marginTop: 0 }}>1-click sign in</span>
+            </div>
+            <div className="role-quick-grid">
+              {DEMO_ROLES.map((r) => (
+                <button
+                  key={r.email}
+                  type="button"
+                  className={`role-quick-btn ${email === r.email ? 'selected' : ''}`}
+                  disabled={loading}
+                  onClick={() => {
+                    setEmail(r.email);
+                    setPassword(DEMO_SECRET);
+                    doLogin(r.email, DEMO_SECRET);
+                  }}
+                >
+                  <b>{r.label}</b>
+                  <span>{r.roleHint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'var(--bg)',
-    fontFamily: 'var(--body)',
-  },
-  card: {
-    width: 380,
-    background: 'var(--panel)',
-    border: '1px solid var(--line)',
-    borderRadius: 14,
-    padding: '28px 30px',
-  },
-  brand: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 22 },
-  brandMark: {
-    width: 34, height: 34, borderRadius: 8, background: 'var(--amber)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    color: '#1A1400', fontFamily: 'var(--display)', fontWeight: 700, fontSize: 19,
-  },
-  brandName: { fontFamily: 'var(--display)', fontWeight: 600, fontSize: 21, color: 'var(--ink)' },
-  brandSub: { fontSize: 10, color: 'var(--ink-faint)', letterSpacing: 1.5, textTransform: 'uppercase', marginTop: -2 },
-  title: { fontFamily: 'var(--display)', fontSize: 26, fontWeight: 600, margin: '0 0 4px 0' },
-  subtitle: { fontSize: 13, color: 'var(--ink-soft)', margin: '0 0 20px 0' },
-  error: { background: 'var(--red-bg)', color: 'var(--red-ink)', padding: '8px 12px', borderRadius: 7, fontSize: 12.5 },
-  note: { fontSize: 12, color: 'var(--ink-faint)', marginTop: 18, textAlign: 'center' },
-};

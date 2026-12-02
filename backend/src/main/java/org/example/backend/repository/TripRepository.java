@@ -1,12 +1,12 @@
 package org.example.backend.repository;
 
-
 import org.example.backend.entity.Driver;
 import org.example.backend.entity.Trip;
 import org.example.backend.entity.Vehicle;
 import org.example.backend.enums.TripStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface TripRepository extends JpaRepository<Trip, Long> {
@@ -22,4 +22,10 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
     List<Trip> findByDriverAndStatus(Driver driver, TripStatus status);
 
     long countByStatus(TripStatus status);
+
+    boolean existsByVehicleVehicleIdAndStatus(Long vehicleId, TripStatus status);
+
+    boolean existsByDriverDriverIdAndStatus(Long driverId, TripStatus status);
+
+    List<Trip> findByCreatedAtBetween(LocalDateTime start, LocalDateTime end);
 }
