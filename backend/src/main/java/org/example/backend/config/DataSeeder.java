@@ -276,7 +276,7 @@ public class DataSeeder implements CommandLineRunner {
                 .maxDailyDistanceKm(650.0)
                 .build());
 
-        Driver d4 = driverRepository.save(Driver.builder()
+        driverRepository.save(Driver.builder()
                 .name("Vignesh Kumar")
                 .licenseNumber("TN66-2018-011890")
                 .licenseCategory("LCV")
@@ -377,7 +377,7 @@ public class DataSeeder implements CommandLineRunner {
                 .vehicle(v4).driver(d3)
                 .build());
 
-        Trip t4 = tripRepository.save(Trip.builder()
+        tripRepository.save(Trip.builder()
                 .source("Coimbatore").destination("Hyderabad")
                 .cargoWeight(11200.0).plannedDistance(915.0).actualDistance(380.0)
                 .revenue(new BigDecimal("54000.00"))
